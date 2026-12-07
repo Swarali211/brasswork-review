@@ -292,10 +292,24 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--offline', action='store_true')
     args = parser.parse_args()
+    draft = offline_draft
     if not args.offline:
-        parser.error('This version requires --offline')
-    current, rejected, superseded = run(args.input, args.output, offline_draft)
+        from drafting import ModelDrafter
+
+        config = json.loads((args.input / 'areas.json').read_text(encoding='utf-8'))
+        try:
+            draft = ModelDrafter(area['area_id'] for area in config['areas'])
+        except ValueError as error:
+            parser.error(str(error))
+    current, rejected, superseded = run(args.input, args.output, draft)
     print(f'{current} current, {rejected} rejected, {superseded} superseded')
+    if not args.offline:
+        with (args.output / 'drafts.jsonl').open(encoding='utf-8') as drafts:
+            fallback_count = sum(json.loads(line)['drafted_by'] != 'llm' for line in drafts)
+        if fallback_count:
+            print(f'{fallback_count} drafts used offline fallback. Check the draft review reasons.')
+        if current and fallback_count == current:
+            parser.exit(1, 'No model-backed drafts were generated. Check the endpoint settings.\n')
 
 
 if __name__ == '__main__':

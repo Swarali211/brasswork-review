@@ -2,7 +2,17 @@
 
 A local review queue for makerspace applications. The pipeline checks workshop rules and drafts notes. Staff record and revise every decision in the review app.
 
-## Run locally
+## Review the included model run
+
+From the repository root, point the app at the original assignment data and the checked-in outputs. No model server or API key is needed to open the queue.
+
+```sh
+python3 app.py --input "/path/to/Brasswork_Take_Home_Task 2/data" --output output
+```
+
+Open [the local review queue](http://127.0.0.1:8765/). Search for `APP-90272` and select **Review**. The electronics bench record shows a 120-minute availability overlap and no current induction. Compare the original application with the reviewer draft, record a staff decision, and use **Export decisions CSV** to see the saved event.
+
+## Run the offline pipeline
 
 Use Python 3.9 or newer with IANA time-zone data. On a Python installation without system time-zone data, install it with `python -m pip install tzdata`. The data folder is the original `data/` directory supplied with the assignment. Keep it separate from the generated output folder.
 
@@ -14,8 +24,6 @@ python3 app.py --input "$DATA" --output output-offline
 ```
 
 Open [the local review queue](http://127.0.0.1:8765/). Filter by area or current decision, or search by name or ID. Open a record to see the original application, rule checks, and draft. Enter a reason when declining. Each saved decision adds an event. The CSV export contains the full event history in order. The database defaults to `decisions.sqlite3` in the chosen output directory and can be placed elsewhere with `--db`.
-
-To inspect the included model-backed drafts, run the same app command with `--output output`. The app reads the saved drafts and needs no endpoint for viewing or recording decisions.
 
 ## Model-backed run
 

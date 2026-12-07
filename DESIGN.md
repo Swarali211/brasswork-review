@@ -1,0 +1,13 @@
+# Design
+
+The CLI reads JSONL one physical line at a time, records unusable rows with their line numbers, and keeps processing. An application needs an ID, a name, a usable contact and at least one requested area. The timestamp needs an offset so the pipeline can order submissions unambiguously. Optional fields can be incomplete. The affected rule check can return `unclear`.
+
+For resubmissions, identical trimmed case-insensitive emails or identical phone digits connect records. Groups keep the latest timestamp, using the later file line for equal timestamps. The first usable row for an ID wins if the same ID is repeated. These are explicit data-cleaning choices because the brief does not define identity beyond the supplied contacts. Shared contacts can incorrectly group people, and changing every contact can split a person into separate records.
+
+The rule checker uses the export reference date in `areas.json`. It prefers valid birth dates and uses a stated age when birth date is absent. A named guardian satisfies that requirement. An induction expires on its calendar anniversary. For February 29, the following year's February 28 is the expiry date. Weekly availability windows are projected onto the reference week and compared in UTC, including adjacent shop weeks and windows across midnight. Recurrence is evaluated for that week, so later daylight-saving transitions can change actual overlap. Capacity and booking calendars are outside the scope of these checks.
+
+The model receives project and experience text and known area IDs. Those fields support tagging, a concise summary, and possible areas to discuss. Structured contacts, birth dates, guardian records, and existing decisions are excluded. Common email and phone patterns are redacted in free text. This is best-effort redaction and may miss other identifiers. The model treats text as application material and its response is parsed and validated. Tags use the allowed set, area suggestions reference known IDs, and evidence quotes must match the named field verbatim. Reviewers still need to check factual claims and suggestions against the original.
+
+The UI loads current records and pipeline output. A person chooses every decision and can review the history. Each submission appends an event to SQLite with a UTC timestamp, and an export includes all events. The app is for a single machine on loopback. It does not authenticate users, send messages, or book calendar slots.
+
+The evaluation passes only the available drafting fields for the labelled examples through the same drafter, then measures tag and review-flag agreement, case-level errors, changes across repeated runs, and latency. Fallback outputs are identified so they can be distinguished from model responses.

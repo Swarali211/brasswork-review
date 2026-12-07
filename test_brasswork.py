@@ -117,7 +117,12 @@ class Fixture(unittest.TestCase):
 
         self.assertIn('Demo Applicant', get(base + '/?area=ELEC&status=Undecided'))
         self.assertIn('No matching applications', get(base + '/?area=OTHER'))
+        decision_filter = base + '/?' + urlencode({'q': 'APP-2', 'status': 'Ask for more information'})
+        empty = get(decision_filter)
+        self.assertIn('No matching applications', empty)
+        self.assertIn('href="/?q=APP-2"', empty)
         self.assertIn('Reviewer draft', get(path))
+        self.assertIn('Go to staff decision', get(path))
         self.assertIn('Rule checks', get(path))
         with self.assertRaises(HTTPError) as forbidden:
             decide('Book an induction', token='bad')
@@ -125,8 +130,10 @@ class Fixture(unittest.TestCase):
         with self.assertRaises(HTTPError) as missing_reason:
             decide('Decline')
         self.assertEqual(missing_reason.exception.code, 400)
-        decide('Ask for more information')
+        self.assertIn('Decision saved.', decide('Ask for more information'))
+        self.assertIn('Demo Applicant', get(decision_filter))
         self.assertIn('Date needs clarification', decide('Decline', 'Date needs clarification'))
+        self.assertIn('No matching applications', get(decision_filter))
         events = list(csv.DictReader(io.StringIO(get(base + '/decisions.csv'))))
         self.assertEqual([row['decision'] for row in events], ['Ask for more information', 'Decline'])
         self.assertEqual([row['decision'] for row in server.decisions('APP-2')], ['Decline', 'Ask for more information'])

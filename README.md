@@ -2,6 +2,10 @@
 
 A local review queue for makerspace applications. The pipeline checks workshop rules and drafts notes. Staff record and revise every decision in the review app.
 
+## Screen recording
+
+[Watch the review app walkthrough (2 min 40 sec)](demo/brasswork-review.mov).
+
 ## Review the included model run
 
 From the repository root, point the app at the original assignment data and the checked-in outputs. No model server or API key is needed to open the queue.

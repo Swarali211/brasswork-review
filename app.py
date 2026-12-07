@@ -19,42 +19,86 @@ from pipeline import load_applications
 
 DECISIONS = ('Book an induction', 'Ask for more information', 'Decline')
 CSS = """
-:root{color-scheme:light;--ink:#192922;--accent:#245943;--line:#d8e1d9;--muted:#52645a}
-*{box-sizing:border-box}
-body{margin:0;background:#f5f7f2;color:var(--ink);font:16px/1.55 system-ui,sans-serif}
-header{background:#173c2e;color:white}
-nav{max-width:1120px;margin:auto;display:flex;justify-content:space-between;gap:16px;padding:16px 24px}
-nav a{color:white}
-main{max-width:1120px;margin:auto;padding:28px 24px 44px}
-h1,h2,p{margin:0 0 12px}
-h1{font-size:clamp(1.8rem,4vw,2.6rem);letter-spacing:-.035em}
-h2{font-size:1.25rem}
-a{color:var(--accent);text-underline-offset:3px}
-.panel{border:1px solid var(--line);background:white;border-radius:12px;padding:18px;margin:16px 0}
-.filters,.row{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
-label{display:grid;gap:4px;font-weight:600}
-input,select,textarea,button{font:inherit;padding:8px 10px;border-radius:6px;border:1px solid #a9b9ad;background:white;color:inherit}
-textarea{width:100%;min-height:90px}
-button{background:var(--accent);color:white;cursor:pointer}
-.table{overflow:auto}
-table{width:100%;border-collapse:collapse;text-align:left}
-td,th{padding:9px;border-bottom:1px solid var(--line);vertical-align:top}
-th{background:#edf3eb;white-space:nowrap}
-small,.muted{color:var(--muted)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
-.grid .panel{margin:0}
-pre{white-space:pre-wrap;overflow-wrap:anywhere}
-fieldset{border:0;padding:0;margin:0 0 12px}
-fieldset label{display:inline-flex;align-items:center;margin-right:12px}
-details{margin-top:12px}
-summary{cursor:pointer}
-li{overflow-wrap:anywhere}
-@media(max-width:750px){.grid{grid-template-columns:1fr}nav,main{padding-inline:15px}}
+:root {
+    color-scheme: light;
+    --ink: #172822;
+    --accent: #205640;
+    --muted: #52645a;
+    --line: #d8e3da;
+    --paper: #f3f6f1;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.55 system-ui, sans-serif; }
+header { background: #143729; color: white; }
+nav, main { max-width: 1180px; margin: auto; padding-inline: clamp(16px, 4vw, 36px); }
+nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 15px; }
+nav a { color: white; }
+.brand { font-size: 1.05rem; font-weight: 750; text-decoration: none; }
+.export { border: 1px solid #719385; border-radius: 8px; padding: 7px 12px; text-decoration: none; }
+.export:hover { background: #285442; }
+main { padding-block: 30px 48px; }
+h1, h2, p { margin: 0 0 12px; }
+h1 { font-size: clamp(2rem, 5vw, 3.25rem); line-height: 1.12; letter-spacing: -.055em; }
+h2 { font-size: 1.2rem; letter-spacing: -.02em; }
+a { color: var(--accent); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid #2a7958; outline-offset: 3px; }
+.muted { color: var(--muted); }
+.panel { border: 1px solid var(--line); background: white; border-radius: 14px; padding: 20px; margin: 16px 0; }
+.overview { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; margin: 22px 0; }
+.stat { display: grid; gap: 2px; border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; background: white; color: var(--muted); }
+.stat strong { font-size: 1.55rem; color: var(--ink); line-height: 1.2; }
+.filters, .row { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; }
+.filters label:first-child { flex: 1 1 220px; }
+label { display: grid; min-width: 0; gap: 5px; font-weight: 650; }
+input, select, textarea, button { font: inherit; padding: 8px 11px; border-radius: 8px; border: 1px solid #a9b9ad; background: white; color: inherit; max-width: 100%; }
+input[type=radio] { accent-color: var(--accent); margin: 0; }
+textarea { width: 100%; min-height: 90px; }
+button { background: var(--accent); border-color: var(--accent); color: white; cursor: pointer; font-weight: 650; }
+button:hover { background: #184633; }
+.table { overflow: auto; }
+.queue { padding: 0; overflow: hidden; }
+table { width: 100%; border-collapse: collapse; text-align: left; }
+td, th { padding: 11px 13px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover { background: #f7faf7; }
+th { background: #eaf1eb; white-space: nowrap; font-size: .86rem; }
+.review-link { font-weight: 700; white-space: nowrap; }
+.chip { display: inline-block; border-radius: 7px; padding: 3px 8px; font-size: .83rem; line-height: 1.3; font-weight: 650; background: #edf1ee; color: #3e5347; }
+.chip-good { background: #dff0e4; color: #1d5638; }
+.chip-warn { background: #fff0cb; color: #664700; }
+.chip-bad { background: #fae4e0; color: #862f28; }
+.grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 14px; align-items: start; }
+.grid .panel { margin: 0; }
+.draft-panel { background: #f4faf5; border-top: 3px solid #4e8569; }
+#staff-decision { border-top: 3px solid #245943; scroll-margin-top: 12px; }
+pre, li { overflow-wrap: anywhere; }
+pre { white-space: pre-wrap; }
+fieldset { border: 0; padding: 0; margin: 0 0 12px; }
+legend { margin-bottom: 6px; }
+fieldset label { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); padding: 7px 10px; border-radius: 8px; margin: 0 6px 6px 0; cursor: pointer; }
+fieldset label:has(:checked) { border-color: #589070; background: #e8f3eb; }
+form .row { margin-top: 12px; margin-bottom: 0; }
+[role=status], [role=alert] { border-radius: 8px; padding: 9px 12px; }
+[role=status] { background: #e0f1e5; color: #205039; }
+[role=alert] { background: #fae4e0; color: #852f28; }
+details { margin-top: 12px; }
+summary { cursor: pointer; }
+@media (max-width: 700px) {
+    .grid { grid-template-columns: 1fr; }
+    .panel { padding: 14px; }
+    .queue { padding: 0; }
+    .stat { padding: 9px; }
+}
 """
 
 
 def h(value):
     return escape(str(value), quote=True)
+
+
+def chip(label, tone=''):
+    classes = f'chip chip-{tone}' if tone else 'chip'
+    return f'<span class="{classes}">{h(label)}</span>'
 
 
 def link(app_id):
@@ -71,8 +115,8 @@ def page(title, content):
     return f"""<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{h(title)} · Brasswork Makerspace</title><style>{CSS}</style>
-<header><nav><a href="/">Brasswork Makerspace</a>
-<a href="/decisions.csv">Export decisions CSV</a></nav></header>
+<header><nav><a class="brand" href="/">Brasswork Makerspace</a>
+<a class="export" href="/decisions.csv">Export decisions CSV</a></nav></header>
 <main>{content}</main></html>"""
 
 
@@ -93,7 +137,8 @@ def draft_view(draft):
         return '<p>No draft was loaded for this application.</p>'
     suggestions = [f'{entry["area_id"]} · {entry["reason"]}' for entry in draft['suggested_areas']]
     evidence = [f'{entry["field"]} · “{entry["quote"]}”' for entry in draft['evidence']]
-    source = draft['drafted_by'].replace('_', ' ')
+    source = {'llm': 'AI-generated', 'offline': 'Offline draft',
+              'offline_fallback': 'Offline fallback'}.get(draft['drafted_by'], draft['drafted_by'])
     if draft['model']:
         source += ' · ' + draft['model']
     review = 'Original text flagged for review' if draft['needs_review'] else 'Original text has no draft flag'
@@ -182,6 +227,11 @@ class ReviewHandler(BaseHTTPRequestHandler):
         for event in self.server.decisions():
             latest.setdefault(event['application_id'], event['decision'])
         rows, areas = [], set()
+        decision_tones = dict(zip(DECISIONS, ('good', 'warn', 'bad')))
+        total = len(self.server.applications)
+        decided = sum(app_id in latest for app_id in self.server.applications)
+        flagged = sum(bool(self.server.drafts.get(app_id, {}).get('needs_review'))
+                      for app_id in self.server.applications)
         for app_id, item in self.server.applications.items():
             name = item['applicant']['name']
             requested = item['requested_areas']
@@ -192,13 +242,15 @@ class ReviewHandler(BaseHTTPRequestHandler):
             if (area and area not in requested) or (status and status != decision):
                 continue
             draft = self.server.drafts.get(app_id)
-            flag = 'Flagged' if draft and draft['needs_review'] else '—'
+            flag = chip('Flagged', 'warn') if draft and draft['needs_review'] else '—'
+            tone = decision_tones.get(decision, '')
             rows.append((f'<a href="{h(link(app_id))}">{h(app_id)}</a>', h(name),
-                         h(', '.join(requested)), h(flag), h(decision),
-                         f'<a href="{h(link(app_id))}" aria-label="Review {h(app_id)}">Review</a>'))
+                         h(', '.join(requested)), flag, chip(decision, tone),
+                         f'<a class="review-link" href="{h(link(app_id))}" aria-label="Review {h(app_id)}">Review</a>'))
         area_options = option('', 'All areas', area) + ''.join(option(a, a, area) for a in sorted(areas))
         status_options = option('', 'All decisions', status) + ''.join(
             option(s, s, status) for s in ('Undecided', *DECISIONS))
+        panel_class = 'panel queue' if rows else 'panel'
         if rows:
             results = table(('Application', 'Applicant', 'Requested areas', 'Draft flag', 'Staff decision', 'Action'), rows)
         else:
@@ -206,20 +258,30 @@ class ReviewHandler(BaseHTTPRequestHandler):
             results = ('<p>No matching applications.</p>'
                        f'<a href="{h(search_only)}">Show results across all areas and decisions</a>')
         return f"""<h1>Application review</h1>
+<p class="muted">Open an application to review its draft and record a decision.</p>
+<div class="overview" aria-label="Review queue totals">
+<div class="stat"><strong>{total}</strong>Current applications</div>
+<div class="stat"><strong>{total - decided}</strong>Awaiting decision</div>
+<div class="stat"><strong>{flagged}</strong>Drafts flagged</div>
+</div>
 <form class="panel filters" method="get">
 <label>Search <input name="q" value="{h(search)}" placeholder="Name or application ID"></label>
 <label>Area <select name="area">{area_options}</select></label>
 <label>Saved decision <select name="status">{status_options}</select></label>
 <button>Apply filters</button><a href="/">Clear</a></form>
-<p class="muted">Open an application to review its draft and record a decision.</p>
-<p class="muted">{len(rows)} of {len(self.server.applications)} current applications</p>
-<section class="panel">{results}</section>"""
+<p class="muted">{len(rows)} of {total} current applications</p>
+<section class="{panel_class}">{results}</section>"""
 
     def detail(self, app_id, message='', saved=False, choice='', reason=''):
         item = self.server.applications[app_id]
         name = item['applicant']['name']
         checks = self.server.checks[app_id]
-        check_rows = ([h(row[k]) for k in ('area_id', 'check', 'result', 'detail')] for row in checks)
+        result_tones = {'pass': 'good', 'fail': 'bad', 'unclear': 'warn'}
+        check_rows = (
+            (h(row['area_id']), h(row['check'].replace('_', ' ')),
+             chip(row['result'].capitalize(), result_tones.get(row['result'], '')), h(row['detail']))
+            for row in checks
+        )
         rules = table(('Area', 'Check', 'Result', 'Detail'), check_rows)
         draft = draft_view(self.server.drafts.get(app_id))
         history = self.server.decisions(app_id)
@@ -244,7 +306,7 @@ class ReviewHandler(BaseHTTPRequestHandler):
 <div class="grid"><section class="panel"><h2>Original application</h2>
 <p><strong>Project idea</strong><br>{h(idea)}</p><p><strong>Experience</strong><br>{h(experience)}</p>
 <details><summary>Show all application fields</summary><pre>{raw}</pre></details></section>
-<section class="panel"><h2>Reviewer draft</h2>{draft}</section></div>
+<section class="panel draft-panel"><h2>Reviewer draft</h2>{draft}</section></div>
 <section class="panel"><h2>Rule checks</h2>{rules}</section>
 <section class="panel" id="staff-decision"><h2>Staff decision</h2><p>Current decision: <strong>{current}</strong></p>{alert}
 <form method="post" action="{h(link(app_id))}#staff-decision">

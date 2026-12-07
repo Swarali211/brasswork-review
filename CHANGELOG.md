@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Added queue totals and clearer labels for rule outcomes, AI drafts, and saved staff decisions.
+
 ## v1.0
 
 - Added configurable model drafting, source-quote verification, and repeated evaluation.

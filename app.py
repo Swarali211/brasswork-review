@@ -148,7 +148,17 @@ class ReviewHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def valid_host(self):
+        port = self.server.server_port
+        valid = ('localhost', '127.0.0.1', f'localhost:{port}', f'127.0.0.1:{port}')
+        if self.headers.get('Host', '').lower() not in valid:
+            self.send_error(HTTPStatus.FORBIDDEN)
+            return False
+        return True
+
     def do_GET(self):
+        if not self.valid_host():
+            return
         request = urlsplit(self.path)
         query = parse_qs(request.query)
         if request.path == '/':
@@ -232,6 +242,8 @@ class ReviewHandler(BaseHTTPRequestHandler):
 <section class="panel"><h2>Decision history</h2>{events}</section>"""
 
     def do_POST(self):
+        if not self.valid_host():
+            return
         request = urlsplit(self.path)
         app_id = parse_qs(request.query).get('id', [''])[0]
         if request.path != '/application' or app_id not in self.server.applications:

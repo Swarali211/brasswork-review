@@ -1,0 +1,5 @@
+line_number,application_id,reason
+38,APP-99744,applicant email or phone is required
+70,APP-41327,duplicate application_id
+116,APP-99745,requested_areas must contain area IDs
+156,,Expecting property name enclosed in double quotes: line 2 column 1 (char 351)

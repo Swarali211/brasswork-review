@@ -15,6 +15,8 @@ python3 app.py --input "$DATA" --output output-offline
 
 Open [the local review queue](http://127.0.0.1:8765/). Filter by area or current decision, or search by name or ID. Open a record to see the original application, rule checks, and draft. Enter a reason when declining. Each saved decision adds an event. The CSV export contains the full event history in order. The database defaults to `decisions.sqlite3` in the chosen output directory and can be placed elsewhere with `--db`.
 
+To inspect the included model-backed drafts, run the same app command with `--output output`. The app reads the saved drafts and needs no endpoint for viewing or recording decisions.
+
 ## Model-backed run
 
 Export the settings listed in `.env.example` using your shell. The base URL is the provider's OpenAI-compatible API base, commonly ending in `/v1`. If your provider requires authentication, export its API key in `LLM_API_KEY`. Keep the key outside Git.
@@ -44,7 +46,7 @@ export LLM_MODEL=qwen2.5:1.5b-instruct
 export LLM_JSON_MODE=1
 ```
 
-The local run opts into JSON Schema response formatting. Leave `LLM_JSON_MODE` unset when running against an endpoint that does not support that option. A hosted-model benchmark requires access to a hosted endpoint.
+The local run opts into JSON Schema response formatting. Leave `LLM_JSON_MODE` unset when running against an endpoint that does not support that option. The local model produced variable tags and review flags. In these runs the keyword baseline achieved higher tag agreement, while the model generated narrative notes. The report is a small-sample comparison against the provided labels. A hosted-model benchmark was not run.
 
 ## Verification
 

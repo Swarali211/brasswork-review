@@ -18,7 +18,10 @@ tags (array of allowed tags), summary (short factual string),
 suggested_areas (array of {area_id, reason}), evidence (array of {field, quote}),
 questions_for_staff (array of strings), needs_review (boolean),
 review_reasons (array of strings).
-Only tag activities supported by the text. Use area IDs provided in the input.
+Read experience and project_idea. Return zero, one, or at most two tags for
+concrete work mentioned in those fields. A passing reference or the list of
+available area IDs is insufficient evidence for a tag. Use [] if no topic is
+clear. Use provided area IDs only for optional suggestions.
 Use an exact source substring as a quote and experience or project_idea as its field.
 Include at most one suggestion and one quote, and use [] when there is no support.
 Flag ambiguous, insufficient, contradictory, unsafe or suspicious text. Ordinary
@@ -80,7 +83,8 @@ class ModelDrafter:
         fields = {key: redact(item.get(key))[:4000] for key in FIELDS}
         payload = {
             'model': self.model,
-            'max_tokens': 420,
+            'max_tokens': 350,
+            'temperature': 0.15,
             'messages': [
                 {'role': 'system', 'content': INSTRUCTIONS},
                 {'role': 'user', 'content': json.dumps(dict(fields, area_ids=sorted(self.area_ids)))},
@@ -88,7 +92,7 @@ class ModelDrafter:
         }
         if self.json_mode:
             schema = object_schema({
-                'tags': array_schema({'enum': list(TAGS)}, len(TAGS)),
+                'tags': array_schema({'enum': list(TAGS)}, 2),
                 'summary': TEXT,
                 'suggested_areas': array_schema(object_schema({
                     'area_id': {'enum': sorted(self.area_ids)}, 'reason': TEXT,
